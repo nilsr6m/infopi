@@ -1,0 +1,16 @@
+[Unit]
+Description=PyMirror Chromium kiosk
+After=graphical.target pymirror@%i.service
+Wants=pymirror@%i.service
+
+[Service]
+Type=simple
+User=%i
+Environment=XDG_RUNTIME_DIR=/run/user/%U
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=%h/.Xauthority
+ExecStart=/bin/bash -lc 'command -v chromium-browser >/dev/null 2>&1 && BROWSER=chromium-browser || BROWSER=chromium;   exec "$BROWSER" --noerrdialogs --disable-session-crashed-bubble --incognito --start-fullscreen --kiosk http://localhost:5000'
+Restart=on-failure
+
+[Install]
+WantedBy=graphical.target

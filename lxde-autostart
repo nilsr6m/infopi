@@ -1,0 +1,5 @@
+# Autostart Chromium in kiosk mode for PyMirror
+@xset s off
+@xset -dpms
+@xset s noblank
+@chromium-browser --noerrdialogs --disable-session-crashed-bubble --incognito --start-fullscreen --kiosk http://localhost:5000

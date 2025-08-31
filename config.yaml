@@ -1,0 +1,62 @@
+server:
+  host: 0.0.0.0
+  port: 5000
+
+layout:
+  widgets: [bgslideshow, clock, weather, ical]
+
+widgets:
+  bgslideshow:
+    dir: static/images
+    refresh: 10
+    shuffle: true
+    darken: 0.25
+    blur: 0
+    position: fullscreen_below
+    fade_inner: 1.0   # ab 60% Radius komplett sichtbar
+    fade_outer: 1.0   # ab 88% Radius komplett transparent
+
+  clock:
+    position: top_left
+
+    # Zeit-/Datumsformat
+    hour12: false               # true = 12h mit AM/PM (wenn time_format nicht gesetzt)
+    show_seconds: true          # false = Sekunden weg (und weniger CPU)
+    time_format: "HH:mm"     # oder strftime: "%H:%M:%S"
+    date_format: "%A, %d.%m.%Y" # "" oder weglassen = kein Datum
+
+    # Darstellung
+    align: left                 # left | center | right
+    title: "Uhrzeit"            # "" = Titel ausblenden
+    uppercase_date: false
+    bold_time: true
+    shadow: true
+
+    # Größen (px-Zahl ODER CSS wie "6vw"/"clamp(…)")
+    time_size: 80
+    date_size: 25
+
+  weather:
+    api_key: "729f5b69902c5b2edd83b1c2b64c4f49"
+    # zip: "39340,DE"         # ← nutzt OWM ZIP-Geocoding
+    # ODER:
+    # place: "Vahldorf,DE"  # Stadt/Ort ohne PLZ
+    # ODER:
+    lat: 52.2566
+    lon: 11.4993
+    days: 6
+    refresh: 600
+    position: top_right
+    icons: emoji
+
+  ical:
+    url: "https://calendar.google.com/calendar/ical/nils.s3hn%40gmail.com/public/basic.ics"
+    tz: "Europe/Berlin"
+    items_per_page: 10     # min. 10 auf einmal
+    rotate_seconds: 8      # wechselt automatisch zur nächsten Seite
+    fetch_interval: 60    # iCal nur alle 5 Min neu laden
+    show_location: false   # optional true, dann erscheint Ort gedimmt
+    lookahead_hours: 8766   # z.B. 30 Tage
+    include_started: true
+    max_events: 200
+    position: bottom_left

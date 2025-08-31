@@ -1,0 +1,341 @@
+/* ========= Theme / Basics ========= */
+:root {
+  color-scheme: dark;
+
+  /* 4:3-Standardgröße (anpassbar) */
+  --w43: 82vw;
+  --h43: 82vh;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: #0b0b0f;
+  color: #e6e6ea;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* ========= Vollbild-Layer (Hinter-/Vordergrund) ========= */
+.layer.fullscreen { position: fixed; inset: 0; pointer-events: none; }
+.layer.fullscreen.below { z-index: 0; }
+.layer.fullscreen.above { z-index: 4; }
+
+/* Hintergrundbilder (Default: fullscreen cover + Crossfade) */
+.bg-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity .8s ease;
+  will-change: opacity, transform;
+}
+
+/* 4:3 (und 3:4) – wirklich zentriert, nicht fullscreen, mit weichem Randfade */
+.bg-img.center-4x3 {
+  /* Basis-Fullscreen aushebeln */
+  inset: unset !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+
+  width: auto !important;
+  height: auto !important;
+  max-width: var(--w43) !important;
+  max-height: var(--h43) !important;
+
+  object-fit: contain !important;
+
+  /* sanft ausfaden (Ellipse) – Fade-Zonen kommen optional aus Inline-Variablen */
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    rgba(0,0,0,1) calc(var(--fade-in, .62) * 100%),
+    rgba(0,0,0,0) calc(var(--fade-out, .88) * 100%)
+  );
+  mask-image: radial-gradient(
+    ellipse at center,
+    rgba(0,0,0,1) calc(var(--fade-in, .62) * 100%),
+    rgba(0,0,0,0) calc(var(--fade-out, .88) * 100%)
+  );
+}
+
+/* Optional etwas größer/kleiner auf sehr breiten Screens */
+@media (min-aspect-ratio: 16/9) {
+  .bg-img.center-4x3 { --w43: 88vw; --h43: 88vh; }
+}
+
+/* ========= MagicMirror-Grid (füllt ganze Höhe) ========= */
+.mm-grid {
+  position: relative; z-index: 2;
+  display: grid; gap: 12px; padding: 16px;
+  grid-template-columns: 1fr 1fr 1fr;
+  /* 7 Zeilen: top_bar, top_*, upper_third, middle_center (dehnt), lower_third, bottom_*, bottom_bar */
+  grid-template-rows: auto auto auto 1fr auto auto auto;
+  grid-template-areas:
+    "top_bar     top_bar     top_bar"
+    "top_left    top_center  top_right"
+    "upper_third upper_third upper_third"
+    "middle_center middle_center middle_center"
+    "lower_third lower_third lower_third"
+    "bottom_left bottom_center bottom_right"
+    "bottom_bar  bottom_bar  bottom_bar";
+  min-height: 100vh;
+  align-content: stretch;
+}
+
+.region.top_bar        { grid-area: top_bar; }
+.region.top_left       { grid-area: top_left; }
+.region.top_center     { grid-area: top_center; }
+.region.top_right      { grid-area: top_right; }
+.region.upper_third    { grid-area: upper_third; }
+.region.middle_center  { grid-area: middle_center; }
+.region.lower_third    { grid-area: lower_third; }
+.region.bottom_left    { grid-area: bottom_left; }
+.region.bottom_center  { grid-area: bottom_center; }
+.region.bottom_right   { grid-area: bottom_right; }
+.region.bottom_bar     { grid-area: bottom_bar; }
+
+/* ========= Karten / Module ========= */
+.card {
+  background: rgba(20,20,26,0.45);
+  border: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  color: #e6e6ea;
+}
+
+/* Karten an Inhalt „anliegen“ lassen */
+.region > .card {
+  display: inline-block;
+  width: max-content;
+  max-width: 100%;
+  min-height: 0;
+}
+
+.card.error { border-color: #8a2c2c; }
+
+.title { font-weight: 600; opacity: .9; margin-bottom: 8px; letter-spacing: .4px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.value { font-size: clamp(28px, 4vw, 52px); font-weight: 800; line-height: 1.1; text-shadow: 0 3px 12px rgba(0,0,0,.6); }
+.sub   { opacity: .85; font-size: 14px; margin-top: 6px; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.row   { display:flex; gap:16px; align-items:baseline; flex-wrap:wrap }
+
+/* Titel/Zeit nicht umbrechen -> schmalere Karten */
+.card .title,
+.card .value { white-space: nowrap; }
+
+/* Modul-spezifische sinnvolle Max-Breiten */
+.card[data-id="weather"] { width: min(720px, 100%); }
+.card[data-id="ical"]    { width: min(800px, 100%); }
+
+/* Optional: Karten leicht kompakter */
+.card { padding: 14px 16px; border-radius: 14px; }
+
+/* ========= Wetter: Tabelle & Icons ========= */
+.forecast-table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: separate;
+  border-spacing: 14px 6px;      /* Abstand zwischen Spalten/Zeilen */
+  table-layout: fixed;           /* gleich breite Spalten */
+}
+.forecast-table th {
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  opacity: .95;
+}
+.forecast-table td {
+  text-align: center;
+  vertical-align: middle;
+}
+.forecast-table td.icon {
+  font-size: 22px;
+  line-height: 1;
+  padding-top: 2px;
+}
+.forecast-table td.temp {
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: .9;
+}
+
+/* Aktuelles Wetter-Icon neben Temperatur */
+.value .wicon-now {
+  font-size: .9em;
+  margin-left: 8px;
+  vertical-align: baseline;
+}
+
+/* (Legacy) Falls Forecast als Flex-Liste genutzt wird */
+.forecast { display: flex; gap: 16px; margin-top: 8px; flex-wrap: wrap; }
+.fcast-day { min-width: 68px; }
+.fcast-day .wicon { display:block; font-size:22px; line-height:1; margin:2px 0 4px; }
+.fcast-day .f-day { font-weight: 600; margin-bottom: 2px; }
+
+@media (min-width: 1200px) {
+  .mm-grid { padding: 24px; gap: 16px; }
+}
+@media (max-width: 900px) {
+  .forecast-table { border-spacing: 10px 4px; }
+  .forecast-table td.icon { font-size: 20px; }
+  .forecast-table td.temp { font-size: 13px; }
+}
+
+/* Backfill: geblurrter, abgedunkelter Cover-Hintergrund des aktuellen Bildes */
+.bg-fill {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  transition: opacity .8s ease;
+  will-change: opacity, transform;
+  transform: scale(1.03);           /* minimales Reinzoomen für weiche Ränder */
+  z-index: 0;                        /* bleibt hinter dem Vorderbild */
+}
+
+/* Vorderbild (4:3/3:4 zentriert + Rand-Fade – bleibt wie zuvor) */
+.bg-img.center-4x3 {
+  inset: unset !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+
+  width: auto !important;
+  height: auto !important;
+  max-width: var(--w43) !important;
+  max-height: var(--h43) !important;
+  object-fit: contain !important;
+
+  -webkit-mask-image: radial-gradient(
+    ellipse at center,
+    rgba(0,0,0,1) calc(var(--fade-in, .62) * 100%),
+    rgba(0,0,0,0) calc(var(--fade-out, .88) * 100%)
+  );
+  mask-image: radial-gradient(
+    ellipse at center,
+    rgba(0,0,0,1) calc(var(--fade-in, .62) * 100%),
+    rgba(0,0,0,0) calc(var(--fade-out, .88) * 100%)
+  );
+}
+
+/* --- Kalender (gruppiert) --- */
+.ical-days   { display: grid; gap: 12px; }
+.ical-day    { background: rgba(0,0,0,0.12); border: 1px solid rgba(255,255,255,0.06);
+               border-radius: 12px; padding: 10px 12px; }
+.ical-date   { font-weight: 700; opacity: .95; margin-bottom: 6px; }
+.ical-events { display: grid; gap: 6px; }
+
+.ical-event  { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; gap: 10px; }
+.ical-event .time  { font-variant-numeric: tabular-nums; opacity: .95; }
+.ical-event .title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ical-event .loc   { opacity: .8; }
+
+@media (max-width: 900px) {
+  .ical-event { grid-template-columns: 96px 1fr; }
+}
+
+.owm-icon { width: 28px; height: 28px; vertical-align: middle; }
+.value .owm-icon { width: 32px; height: 32px; margin-left: 8px; }
+
+/* Seite fix auf die Bildschirmhöhe – kein globales Scrolling */
+html, body { height: 100%; overflow: hidden; }
+.mm-grid     { height: 100vh; max-height: 100vh; overflow: hidden; }
+
+/* Höhe des Kalender-Widgets einstellbar */
+:root { --cal-max-h: 34vh; }        /* nach Wunsch z.B. 30–45vh */
+
+.card[data-id="ical"]{
+  display: flex; flex-direction: column;
+  max-height: var(--cal-max-h);
+  width: min(900px, 100%);           /* optional etwas breiter */
+  overflow: hidden;                  /* Karte selbst läuft nicht „aus dem Bild“ */
+}
+
+/* Nur der Inhalt (Tagesliste) scrollt intern */
+.card[data-id="ical"] .ical-days{
+  overflow: auto; flex: 1; padding-right: 6px;
+  scrollbar-width: thin;             /* Firefox */
+}
+
+/* dezenter Scrollbar-Stil (Chromium/WebKit) */
+.card[data-id="ical"] .ical-days::-webkit-scrollbar{ width: 8px; }
+.card[data-id="ical"] .ical-days::-webkit-scrollbar-thumb{
+  background: rgba(255,255,255,.18); border-radius: 6px;
+}
+.card[data-id="ical"] .ical-days::-webkit-scrollbar-track{
+  background: transparent;
+}
+
+/* hübsche Kanten: oben/unten weicher Fade */
+.card[data-id="ical"] .ical-days{
+  -webkit-mask-image: linear-gradient(to bottom,
+    rgba(0,0,0,0) 0, rgba(0,0,0,1) 12px,
+    rgba(0,0,0,1) calc(100% - 12px), rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom,
+    rgba(0,0,0,0) 0, rgba(0,0,0,1) 12px,
+    rgba(0,0,0,1) calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+
+html, body { height: 100%; overflow: hidden; } /* KEIN Scrollen */
+.mm-grid  { height: 100vh; max-height: 100vh; overflow: hidden; }
+/* Kalender: keine interne Scrollfläche mehr, feste Höhe durch Pagination */
+.card[data-id="ical"] .ical-days { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+
+/* --- Kompakter Kalender (mind. 10 Zeilen) --- */
+.card[data-id="ical"].k-compact {
+  width: min(900px, 100%);
+  padding: 12px 14px;
+}
+
+.k-list { display: grid; gap: 6px; margin-top: 4px; }
+
+/* 3 Spalten: Tag-Pill | Zeit | Titel (flex) – sehr kompakt */
+.k-row {
+  display: grid;
+  grid-template-columns: auto 98px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  min-height: 24px;           /* ~10–12 Zeilen passen gut auf 1080p */
+}
+
+.k-daychip {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+}
+
+.k-time {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: .95;
+}
+
+.k-title {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-title .loc { opacity: .75; font-weight: 500; }
+
+/* Pager-Punkte */
+.k-pager { display:flex; gap:6px; margin-top:6px; }
+.k-pager .dot { width:6px; height:6px; border-radius:50%; background: rgba(255,255,255,.28); }
+.k-pager .dot.on { background: rgba(255,255,255,.95); }
+
+/* etwas großzügiger auf großen Screens */
+@media (min-width: 1400px) {
+  .k-row { grid-template-columns: auto 110px 1fr; }
+  .k-title { font-size: 15px; }
+}
